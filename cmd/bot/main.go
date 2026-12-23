@@ -18,6 +18,7 @@ import (
 	"github.com/NomadDigita/The-Vagabond/internal/ai/providers/mock"
 	"github.com/NomadDigita/The-Vagabond/internal/ai/providers/ollama"
 	"github.com/NomadDigita/The-Vagabond/internal/ai/providers/openaicompat"
+	"github.com/NomadDigita/The-Vagabond/internal/api"
 	"github.com/NomadDigita/The-Vagabond/internal/bot/handlers"
 	"github.com/NomadDigita/The-Vagabond/internal/db/schema"
 	"github.com/NomadDigita/The-Vagabond/internal/dbdriver"
@@ -738,14 +739,21 @@ func main() {
 		port = "8080"
 	}
 
-	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("SYSTEM OPERATIONAL"))
-	})
+	demoMode := os.Getenv("DEMO_MODE") == "true" || os.Getenv("APP_ENV") == "development"
+	apiServer := api.NewServer(db, tickEngine, botToken, demoMode)
+	tickEngine.OnTickComplete = func() {
+		apiServer.Hub.Broadcast("tick", map[string]interface{}{"status": "complete"})
+	}
+
+	httpServer := &http.Server{
+		Addr:              ":" + port,
+		Handler:           apiServer.Handler(),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
 
 	go func() {
-		log.Printf("Inbound HTTP listener bound to port :%s for health telemetry checks.", port)
-		if err := http.ListenAndServe(":"+port, nil); err != nil {
+		log.Printf("Inbound HTTP/API/MiniApp listener bound to port :%s", port)
+		if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Printf("Warning: HTTP Server closed: %v", err)
 		}
 	}()
@@ -779,6 +787,10 @@ func main() {
 	<-quit
 
 	log.Println("Termination request received. Initiating graceful shutdown protocol...")
+
+	shutdownCtx, cancelShutdown := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancelShutdown()
+	_ = httpServer.Shutdown(shutdownCtx)
 
 	tickEngine.Stop()
 	realtimeListener.Stop()

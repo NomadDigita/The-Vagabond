@@ -8,6 +8,12 @@ run:
 build:
 	mkdir -p bin
 	go build -o bin/bot ./cmd/bot
+	go build -o bin/web ./cmd/web
+
+build-web:
+	cd web && npm install --no-audit --no-fund && npm run build
+
+build-all: build-web build
 
 test:
 	go test ./...

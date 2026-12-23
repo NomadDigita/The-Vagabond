@@ -1,0 +1,109 @@
+{
+  "version": "1.0.0",
+  "prefixes": [
+    { "key": "overclocked", "label": "Overclocked", "rarity": "common", "modifiers": { "attack_pct": 0.06, "electricity_upkeep_pct": 0.04 } },
+    { "key": "reinforced", "label": "Reinforced", "rarity": "common", "modifiers": { "defense_pct": 0.07 } },
+    { "key": "scavenged", "label": "Scavenged", "rarity": "common", "modifiers": { "salvage_pct": 0.08 } },
+    { "key": "nimble", "label": "Nimble", "rarity": "common", "modifiers": { "speed_pct": 0.06 } },
+    { "key": "armored", "label": "Armored", "rarity": "rare", "modifiers": { "defense_pct": 0.12, "hp_pct": 0.08 } },
+    { "key": "vanguard", "label": "Vanguard's", "rarity": "rare", "modifiers": { "attack_pct": 0.12, "speed_pct": 0.05 } },
+    { "key": "deep_scan", "label": "Deep-Scan", "rarity": "rare", "modifiers": { "radar_range": 15, "discovery_pct": 0.10 } },
+    { "key": "cryo_forged", "label": "Cryo-Forged", "rarity": "epic", "modifiers": { "attack_pct": 0.16, "defense_pct": 0.10 } },
+    { "key": "void_touched", "label": "Void-Touched", "rarity": "epic", "modifiers": { "attack_pct": 0.20, "cargo_pct": 0.12 } },
+    { "key": "chronos", "label": "Chronos", "rarity": "legendary", "modifiers": { "speed_pct": 0.25, "attack_pct": 0.18 } },
+    { "key": "apex", "label": "Apex", "rarity": "legendary", "modifiers": { "attack_pct": 0.24, "defense_pct": 0.20, "salvage_pct": 0.15 } },
+    { "key": "orbital", "label": "Orbital", "rarity": "mythic", "modifiers": { "attack_pct": 0.30, "defense_pct": 0.25, "radar_range": 35 } }
+  ],
+  "suffixes": [
+    { "key": "of_the_wolf", "label": "of the Wolf", "rarity": "common", "modifiers": { "attack_pct": 0.05 } },
+    { "key": "of_iron", "label": "of Iron", "rarity": "common", "modifiers": { "defense_pct": 0.06 } },
+    { "key": "of_hauling", "label": "of Hauling", "rarity": "common", "modifiers": { "cargo_pct": 0.10 } },
+    { "key": "of_precision", "label": "of Precision", "rarity": "rare", "modifiers": { "attack_pct": 0.10, "crit_pct": 0.05 } },
+    { "key": "of_the_sentinel", "label": "of the Sentinel", "rarity": "rare", "modifiers": { "defense_pct": 0.14 } },
+    { "key": "of_long_range", "label": "of Long Range", "rarity": "rare", "modifiers": { "radar_range": 20, "speed_pct": 0.07 } },
+    { "key": "of_ruin", "label": "of Ruin", "rarity": "epic", "modifiers": { "attack_pct": 0.18, "siege_pct": 0.15 } },
+    { "key": "of_aegis", "label": "of Aegis", "rarity": "epic", "modifiers": { "defense_pct": 0.20, "shield_pct": 0.12 } },
+    { "key": "of_the_vagabond", "label": "of the Vagabond", "rarity": "legendary", "modifiers": { "speed_pct": 0.20, "cargo_pct": 0.25, "salvage_pct": 0.20 } },
+    { "key": "of_extinction", "label": "of Extinction", "rarity": "mythic", "modifiers": { "attack_pct": 0.32, "siege_pct": 0.25 } }
+  ],
+  "base_items": [
+    { "key": "targeting_core", "label": "Targeting Core", "slot": "weapon", "icon": "🎯" },
+    { "key": "reactive_plating", "label": "Reactive Plating", "slot": "armor", "icon": "🛡️" },
+    { "key": "ion_thruster", "label": "Ion Thruster", "slot": "engine", "icon": "🚀" },
+    { "key": "subspace_array", "label": "Subspace Array", "slot": "radar", "icon": "📡" },
+    { "key": "cargo_expander", "label": "Cargo Expander", "slot": "logistics", "icon": "📦" },
+    { "key": "reactor_coil", "label": "Reactor Coil", "slot": "power", "icon": "⚡" },
+    { "key": "nanite_repair_kit", "label": "Nanite Repair Kit", "slot": "utility", "icon": "🧬" },
+    { "key": "command_uplink", "label": "Command Uplink", "slot": "relic", "icon": "👑" }
+  ],
+  "anomalies": [
+    {
+      "key": "derelict_dreadnought",
+      "title": "Derelict Dreadnought",
+      "icon": "🛸",
+      "danger": 4,
+      "description": "Drifting pre-collapse warship hull packed with high-grade alloy and dormant defense turrets.",
+      "rewards": { "metal": 1200, "crystal": 180, "xp": 250 },
+      "effect": "salvage_bonus"
+    },
+    {
+      "key": "ion_nebula",
+      "title": "Ionized Dust Storm",
+      "icon": "⚡",
+      "danger": 3,
+      "description": "Charged atmospheric pocket that disrupts radar locks while supercharging energy weapons.",
+      "rewards": { "electricity": 900, "scrap": 600, "xp": 150 },
+      "effect": "energy_surge"
+    },
+    {
+      "key": "crystal_fissure",
+      "title": "Resonant Crystal Fissure",
+      "icon": "💎",
+      "danger": 5,
+      "description": "Subsurface tectonic rift leaking raw crystalline veins guarded by rogue drone swarms.",
+      "rewards": { "crystal": 420, "neuro_cores": 35, "xp": 350 },
+      "effect": "crystal_rich"
+    },
+    {
+      "key": "supply_cache",
+      "title": "Forgotten Convoy Cache",
+      "icon": "📦",
+      "danger": 2,
+      "description": "Intact orbital drop containers from an abandoned frontier expedition.",
+      "rewards": { "rations": 800, "scrap": 1100, "xp": 110 },
+      "effect": "logistics_cache"
+    },
+    {
+      "key": "quantum_beacon",
+      "title": "Quantum Signal Beacon",
+      "icon": "📡",
+      "danger": 4,
+      "description": "Ancient relay broadcasting encrypted sector coordinates across the wasteland.",
+      "rewards": { "crystal": 240, "xp": 400 },
+      "effect": "radar_boost"
+    }
+  ],
+  "season_themes": [
+    {
+      "key": "ash_and_iron",
+      "title": "Season I: Ash & Iron",
+      "description": "Heavy armor and salvage operations rule the wasteland. +15% Metal production and +20% raid salvage.",
+      "modifiers": { "metal_prod_pct": 0.15, "salvage_pct": 0.20 },
+      "duration_days": 30
+    },
+    {
+      "key": "void_storms",
+      "title": "Season II: Void Storms",
+      "description": "High-energy anomalies surge across all quadrants. +25% Crystal yield and faster fleet thrusters.",
+      "modifiers": { "crystal_prod_pct": 0.25, "speed_pct": 0.15 },
+      "duration_days": 30
+    },
+    {
+      "key": "syndicate_war",
+      "title": "Season III: Syndicate War",
+      "description": "All-out clan warfare for sector dominance. +20% Raid XP and double World Boss season points.",
+      "modifiers": { "raid_xp_pct": 0.20, "boss_points_mult": 2.0 },
+      "duration_days": 30
+    }
+  ]
+}

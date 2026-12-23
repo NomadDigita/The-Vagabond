@@ -39,9 +39,10 @@ type Engine struct {
 	lastIdleCheck     time.Time
 	lastAutoScan      time.Time
 
-	lastTickMu   sync.RWMutex
-	lastTickAt   time.Time
-	lastTickDone time.Time
+	lastTickMu     sync.RWMutex
+	lastTickAt     time.Time
+	lastTickDone   time.Time
+	OnTickComplete func()
 }
 
 const defaultTickInterval = 60 * time.Second
@@ -743,6 +744,33 @@ func (e *Engine) notifyClanMembers(ctx context.Context, tx *sql.Tx, clanID, mess
 	}
 }
 
+const tickAdvisoryLockID int64 = 88421001
+
+func (e *Engine) acquireTickLock(ctx context.Context) (func(), bool) {
+	if e.DB == nil {
+		return func() {}, true
+	}
+	conn, err := e.DB.Conn(ctx)
+	if err != nil {
+		return func() {}, true
+	}
+	var acquired bool
+	if err := conn.QueryRowContext(ctx, "SELECT pg_try_advisory_lock($1)", tickAdvisoryLockID).Scan(&acquired); err != nil {
+		_ = conn.Close()
+		return func() {}, true
+	}
+	if !acquired {
+		_ = conn.Close()
+		return nil, false
+	}
+	return func() {
+		unlockCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_, _ = conn.ExecContext(unlockCtx, "SELECT pg_advisory_unlock($1)", tickAdvisoryLockID)
+		_ = conn.Close()
+	}, true
+}
+
 func (e *Engine) ProcessTick() {
 	defer func() {
 		if r := recover(); r != nil {
@@ -750,14 +778,20 @@ func (e *Engine) ProcessTick() {
 		}
 	}()
 
+	ctx := context.Background()
+	releaseLock, ok := e.acquireTickLock(ctx)
+	if !ok {
+		log.Println("Tick Engine: skipping tick pass; another replica holds the advisory lock.")
+		return
+	}
+	defer releaseLock()
+
 	start := time.Now()
 	log.Println("⌛ Processing master game tick pass...")
 
 	e.lastTickMu.Lock()
 	e.lastTickAt = start.UTC()
 	e.lastTickMu.Unlock()
-
-	ctx := context.Background()
 
 	phases := []tickPhase{
 		{"weather", func(ctx context.Context, tx *sql.Tx) error { return e.weatherEngine.RunWeatherPass(ctx, tx) }},
@@ -825,6 +859,9 @@ func (e *Engine) ProcessTick() {
 	e.lastTickMu.Unlock()
 
 	log.Printf("Tick pass complete. Duration: %s", time.Since(start))
+	if e.OnTickComplete != nil {
+		e.OnTickComplete()
+	}
 }
 
 func (e *Engine) autoLaunchExpiredStagedRaids(ctx context.Context, tx *sql.Tx) error {

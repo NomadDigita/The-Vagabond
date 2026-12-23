@@ -1,0 +1,7 @@
+.git
+.github
+bin
+coverage.out
+web/node_modules
+*.log
+.env
