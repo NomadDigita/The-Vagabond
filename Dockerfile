@@ -11,7 +11,7 @@ RUN apk add --no-cache git ca-certificates
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-COPY --from=web-builder /app/web/dist ./internal/api/dist
+COPY --from=web-builder /app/internal/api/dist ./internal/api/dist
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o /vagabond ./cmd/bot
 
 FROM alpine:3.21
